@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vCard - Personal Portfolio</title>
+
+  <!--
+    - favicon
+  -->
+  <link rel="shortcut icon" href="./assets/images/logo.ico" type="image/x-icon">
+
+  <!--
+    - custom css link
+  -->
+  <link rel="stylesheet" href="./assets/css/style.css">
+
+  <!--
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!--
+    - #MAIN
+  -->
+
+  <main>
+
+
+    <!--
+      - #main-content
+    -->
+
+    <div class="main-content">
+
+      <!--
+        - #NAVBAR
+      -->
+
+      <nav class="navbar">
+
+        <ul class="navbar-list">
+
+          <li class="navbar-item">
+            <button class="navbar-link  active" data-nav-link>Main</button>
+          </li>
+
+          <li class="navbar-item">
+            <button class="navbar-link" data-nav-link> <a href="https://github.com/albertoGRodriguezSalgado/ChannelWiseFeatureAugmentation" style="color: white;">Code</a></button>
+          </li>
+
+          <li class="navbar-item">
+            <button class="navbar-link" data-nav-link>Paper</button>
+          </li>
+
+        </ul>
+
+      </nav>
+
+
+
+
+
+      <!--
+        - #ABOUT
+      -->
+
+      <article class="about  active" data-page="about">
+
+        <header>
+          <h2 class="h2 article-title"> Global Average Feature Augmentation for Robust Semantic Segmentation with
+            Transformers </h2>
+        </header>
+
+        <p>
+          <h2> 
+            <a class="authors">Alberto G. Rodriguez Salgado </a> , 
+            <a class="authors">Philipp Harzig </a> ,
+            <a class="authors">Maying Schen </a> ,
+            <a class="authors">Peter Mayer </a> ,
+            <a class="authors">Jose M. Alvarez </a> 
+           </h2>
+        </p>
+
+        <div class="center">
+            <img src="assets/images/cwfa_main_vis-modified.png" height="330" >
+        </div>
+
+        <header>
+          <h2 class="h2 article-title">Abstract</h2>
+        </header>
+
+        <section class="about-text">
+          <p>
+            We present <strong> Wise Feature Augmentation (CWFA), a simple yet
+                efficient feature augmentation technique to improve the robustness
+                of vision Transformers semantic segmentation models </strong>.
+                CWFA is only applied in the feature space of the
+                encoders during training without the need to optimize additional
+                parameters, therefore, with a minimum impact in
+                training time. Our experiments on two semantic segmentation
+                datasets, Cityscapes and ADE20K, using three different
+                vision transformer architectures: Segformer, Swin Transformer
+                and Twins, show that our approach improves the
+                robustness of these models by a larger marging without affecting
+                the performance on the clean data. For instance,
+                on Segformer-B1 corrupted with impulse noise, a model
+                trained using CWFA yields an improvement of 116.8% w.r.t
+                the model without CWFA. In addition, <strong> we also set a new
+                state-of-the-art in robustness for semantic segmentation on
+                CityScapes-C </strong>: Compared to specialized robust architectures
+                such as Fully-Attentional Networks (FAN), our approach
+                applied to Segformer-B5 yields a 0.8% retention rate robustness
+                improvement.
+          </p>
+          
+        </section>
+
+        <header>
+          <h2 class="h2 article-title">Method Key Idea</h2>
+        </header>
+
+        <section class="about-text">
+          <p>
+            <strong> The key idea behind CWFA is to use a global average feature to estimate 
+              a common perturbation for all the features in the tensor</strong>. The intuition 
+              behind is that most corruptions are global to the image and therefore 
+              should affect to all the features similarly and independent of their 
+              spatial location or the corresponding category. In our method, we first 
+              compute the global average feature for the tensor, and then, inject a 
+              perturbation proportional to the magnitude of that feature. CWFA offers 
+              several benefits over existing methods: CWFA is a plug in module and it 
+              does not require any new loss term or learnable parameters, thus requires 
+              a minimal training overhead. These benefits do not affect the performance 
+              on the original data, indicating that the improvement in robustness does 
+              not come at the expense of accuracy. 
+          </p>
+          
+        </section>
+
+        <header>
+          <h2 class="h2 article-title">Results Visualisation with CWFA</h2>
+        </header>
+
+        <p align="center">
+            <iframe width="660" height="415" src="https://www.youtube.com/embed/xdrY40QyFBo" 
+            title="YouTube video player" frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen></iframe>
+        </p>
+
+        <header>
+          <h2 class="h2 article-title">Paper</h2>
+        </header>
+
+        <div style="float: left;">
+          <img src="assets/images/paper.png" height="230">
+        </div>
+        <div>
+          <a class="authors">Alberto G. Rodriguez Salgado </a> , 
+          <a class="authors">Philipp Harzig </a> ,
+          <a class="authors">Maying Schen </a> ,
+          <a class="authors">Peter Mayer </a> ,
+          <a class="authors">Jose M. Alvarez </a> 
+          <h1 style="font-size: 18px; color: whitesmoke;">Global Average Feature Augmentation For Robust Semantic Segmentation With Transformers</h1>
+
+        </div>
+        
+
+        <header style="margin-top: 100px;">
+          <h2 class="h2 article-title">Code</h2>
+        </header>
+
+
+
+        <div style="float: left;">
+          <a href="https://github.com/albertoGRodriguezSalgado/ChannelWiseFeatureAugmentation"><img src="assets/images/github.png" height="80"></a>
+        </div>
+        <div>
+          <a href="https://github.com/albertoGRodriguezSalgado/ChannelWiseFeatureAugmentation", class="authors" style=" font-size: 15px; margin-top: 32px; margin-left: 10px;">https://github.com/albertoGRodriguezSalgado/ChannelWiseFeatureAugmentation</a>
+
+        </div>
+
+
+        <header style="margin-top: 50px;">
+          <h2 class="h2 article-title">Citation</h2>
+        </header>
+        
+
+      </article>
+
+
+    </div>
+
+  </main>
+
+
+
+
+
+
+  <!--
+    - custom js link
+  -->
+  <script src="./assets/js/script.js"></script>
+
+  <!--
+    - ionicon link
+  -->
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>

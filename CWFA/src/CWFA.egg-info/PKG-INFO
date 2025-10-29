@@ -1,0 +1,7 @@
+Metadata-Version: 2.1
+Name: CWFA
+Version: 1.0.1
+Summary: Channel Wise Feature Augmentation
+Author: Alberto Gonzalo Rodriguez Salgado, Maying Shen, Philipp Harzig, Peter Mayer, Jose M. Alvarez
+Author-email: 
+Requires-Python: >=3.6

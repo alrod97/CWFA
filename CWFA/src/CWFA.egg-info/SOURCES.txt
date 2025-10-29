@@ -1,0 +1,7 @@
+setup.py
+src/CWFA/ChannelWiseFeatureAugmentation.py
+src/CWFA/__init__.py
+src/CWFA.egg-info/PKG-INFO
+src/CWFA.egg-info/SOURCES.txt
+src/CWFA.egg-info/dependency_links.txt
+src/CWFA.egg-info/top_level.txt

@@ -1,0 +1,165 @@
+import mmcv
+import numpy as np
+from mmcv.utils import deprecated_api_warning, is_tuple_of
+from numpy import random
+#from .augmentations import augment_and_mix
+
+#from ..builder import PIPELINES
+from IPython import embed
+from PIL import Image, ImageOps, ImageEnhance
+
+
+#@PIPELINES.register_module()
+class AugMixTransform(object):
+    """Add your transform
+
+    Args:
+        p (float): Probability of shifts. Default 0.5.
+    """
+    def __init__(self, p=0.5):
+        self.p = p
+        self.augmentations = [self.autocontrast, self.equalize, self.posterize, self.rotate, self.solarize, self.shear_x, self.shear_y,self.translate_x, self.translate_y]
+        self.IMAGE_SIZE = 1024 # FOR CITYSCAPES after cropping to 1024x1024 
+        
+    def augment_and_mix(self,image, severity=3, width=3, depth=-1, alpha=1.):
+        """Perform AugMix augmentations and compute mixture.
+
+         Args:
+            image: Raw input image as float32 np.ndarray of shape (h, w, c)
+            severity: Severity of underlying augmentation operators (between 1 to 10).
+            width: Width of augmentation chain
+            depth: Depth of augmentation chain. -1 enables stochastic depth uniformly
+             from [1, 3]
+            alpha: Probability coefficient for Beta and Dirichlet distributions.
+
+          Returns:
+            mixed: Augmented and mixed image.
+         """
+        ws = np.float32(
+        np.random.dirichlet([alpha] * width))
+        m = np.float32(np.random.beta(alpha, alpha))
+
+        mix = np.zeros_like(image)
+        for i in range(width):
+            image_aug = image.copy()
+            d = depth if depth > 0 else np.random.randint(1, 4)
+            for _ in range(d):
+                op = np.random.choice(self.augmentations)
+                image_aug = self.apply_op(image_aug, op, severity)
+
+           # Preprocessing commutes since all coefficients are convex
+            mix += ws[i] * normalize(image_aug)
+
+        mixed = (1 - m) * normalize(image) + m * mix
+        return mixed
+     
+    def apply_op(self,image, op, severity):
+        image = np.clip(image * 255., 0, 255).astype(np.uint8)
+        pil_img = Image.fromarray(image)  # Convert to PIL.Image
+        pil_img = op(pil_img, severity)
+        return np.asarray(pil_img) / 255.
+    
+    # OP here 
+    
+    def int_parameter(self,level, maxval):
+        """Helper function to scale `val` between 0 and maxval .
+      Args:
+          level: Level of the operation that will be between [0, `PARAMETER_MAX`].
+          maxval: Maximum value that the operation can have. This will be scaled to
+          level/PARAMETER_MAX.
+      Returns:
+        An int that results from scaling `maxval` according to `level`.
+      """
+        return int(level * maxval / 10)
+        
+    def float_parameter(self,level, maxval):
+        """Helper function to scale `val` between 0 and maxval.
+          Args:
+              level: Level of the operation that will be between [0, `PARAMETER_MAX`].
+              maxval: Maximum value that the operation can have. This will be scaled to
+              level/PARAMETER_MAX.
+          Returns:
+             A float that results from scaling `maxval` according to `level`.
+        """
+        return float(level) * maxval / 10.
+    
+    def sample_level(self, n):
+        return np.random.uniform(low=0.1, high=n)
+        
+    
+    def autocontrast(self, pil_img, _):
+        return ImageOps.autocontrast(pil_img)
+        
+    def equalize(self,pil_img, _):
+        return ImageOps.equalize(pil_img)
+        
+        
+    def posterize(self,pil_img, level):
+        level = int_parameter(sample_level(level), 4)
+        return ImageOps.posterize(pil_img, 4 - level)
+    
+    def rotate(self,pil_img, level):
+        degrees = int_parameter(self.sample_level(level), 30)
+        if np.random.uniform() > 0.5:
+            degrees = -degrees
+        return pil_img.rotate(degrees, resample=Image.BILINEAR)
+    
+    def solarize(self,pil_img, level):
+        level = int_parameter(self.sample_level(level), 256)
+        return ImageOps.solarize(pil_img, 256 - level)
+    
+    def shear_x(self,pil_img, level):
+        level = float_parameter(sample_level(level), 0.3)
+        if np.random.uniform() > 0.5:
+            level = -level
+        return pil_img.transform((self.IMAGE_SIZE, self.IMAGE_SIZE),Image.AFFINE, (1, level, 0, 0, 1, 0), resample=Image.BILINEAR)
+    
+    def shear_y(self, pil_img, level):
+        level = float_parameter(self.sample_level(level), 0.3)
+        if np.random.uniform() > 0.5:
+            level = -level
+        return pil_img.transform((self.IMAGE_SIZE, self.IMAGE_SIZE),
+                           Image.AFFINE, (1, 0, 0, level, 1, 0),
+                           resample=Image.BILINEAR)
+    
+    def translate_x(self,pil_img, level):
+        level = int_parameter(sample_level(level), self.IMAGE_SIZE / 3)
+        if np.random.random() > 0.5:
+            level = -level
+        return pil_img.transform((self.IMAGE_SIZE, self.MAGE_SIZE),
+                           Image.AFFINE, (1, 0, level, 0, 1, 0),
+                           resample=Image.BILINEAR)
+                           
+    def translate_y(self,pil_img, level):
+        level = int_parameter(sample_level(level), self.IMAGE_SIZE / 3)
+        if np.random.random() > 0.5:
+            level = -level
+        return pil_img.transform((self.IMAGE_SIZE, self.IMAGE_SIZE),
+                           Image.AFFINE, (1, 0, 0, 0, 1, level),
+                           resample=Image.BILINEAR)
+    
+    
+    
+    def normalize(self,image):
+        MEAN = [0.485, 0.456, 0.406]
+        STD = [0.229, 0.224, 0.225]
+
+        """Normalize input image channel-wise to zero mean and unit variance."""
+        image = image.transpose(2, 0, 1)  # Switch to channel-first
+        mean, std = np.array(MEAN), np.array(STD)
+        image = (image - mean[:, None, None]) / std[:, None, None]
+  
+        return image.transpose(1, 2, 0)
+  
+    def apply_augmix(self, img):
+        img = self.augment_and_mix(img)
+        img = np.clip(img, 0, 255)
+        return  img.astype(np.uint8)
+
+    def __call__(self, results):
+        if random.random() > self.p:
+            img = self.apply_augmix(results['img'])
+            results['img'] = img
+
+        return results
+        
